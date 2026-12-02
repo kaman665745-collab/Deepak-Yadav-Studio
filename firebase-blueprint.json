@@ -1,0 +1,198 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated creator profile and studio preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this profile."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Creator display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Creator email address."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Profile photo URL."
+        },
+        "preferredResolution": {
+          "type": "string",
+          "enum": ["720p", "1080p", "4K"],
+          "description": "Default export resolution."
+        },
+        "preferredFps": {
+          "type": "integer",
+          "description": "Default export frame rate (24, 30, or 60)."
+        },
+        "preferredTheme": {
+          "type": "string",
+          "enum": ["DARK_STUDIO", "MIDNIGHT_OLED", "SLATE_CONTRAST"],
+          "description": "Preferred dark studio palette."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "UI language preference."
+        },
+        "cloudBackupEnabled": {
+          "type": "boolean",
+          "description": "Whether project metadata auto-syncs to Firestore."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "preferredResolution", "preferredFps", "preferredTheme", "preferredLanguage", "cloudBackupEnabled", "createdAt", "updatedAt"]
+    },
+    "VideoProjectDoc": {
+      "title": "VideoProjectDoc",
+      "description": "Cloud-synced video editing project metadata and serialized timeline state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated creator UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Project title."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["9:16", "16:9", "1:1", "4:5"],
+          "description": "Canvas aspect ratio."
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Total timeline duration in milliseconds."
+        },
+        "clipCount": {
+          "type": "integer",
+          "description": "Number of video/image clips on timeline."
+        },
+        "audioTrackCount": {
+          "type": "integer",
+          "description": "Number of audio tracks."
+        },
+        "textLayerCount": {
+          "type": "integer",
+          "description": "Number of text/sticker layers."
+        },
+        "resolution": {
+          "type": "string",
+          "enum": ["720p", "1080p", "4K"],
+          "description": "Target export resolution."
+        },
+        "fps": {
+          "type": "integer",
+          "description": "Target export FPS (24, 30, or 60)."
+        },
+        "draftStatus": {
+          "type": "string",
+          "enum": ["DRAFT", "EXPORTED", "TEMPLATE_MIX"],
+          "description": "Current project lifecycle status."
+        },
+        "filterPreset": {
+          "type": "string",
+          "description": "Active color filter preset name."
+        },
+        "templateId": {
+          "type": "string",
+          "description": "Optional source template identifier."
+        },
+        "thumbnailUri": {
+          "type": "string",
+          "description": "Optional local thumbnail URI or drawable key."
+        },
+        "timelineJson": {
+          "type": "string",
+          "description": "Serialized timeline state JSON for reopening projects."
+        },
+        "exportedFilePath": {
+          "type": "string",
+          "description": "Optional local exported MP4 path."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "aspectRatio", "durationMs", "clipCount", "audioTrackCount", "textLayerCount", "resolution", "fps", "draftStatus", "filterPreset", "timelineJson", "createdAt", "updatedAt"]
+    },
+    "AiStudioAsset": {
+      "title": "AiStudioAsset",
+      "description": "Saved Gemini AI generation (script, titles, captions, ideas, story, advice).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated creator UID."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["SCRIPT", "TITLES", "CAPTIONS", "IDEAS", "STORY", "EDIT_ADVICE", "VOICEOVER"],
+          "description": "Type of AI output."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Creator prompt."
+        },
+        "resultText": {
+          "type": "string",
+          "description": "Generated AI content."
+        },
+        "modelUsed": {
+          "type": "string",
+          "description": "Gemini model identifier used."
+        },
+        "grounded": {
+          "type": "boolean",
+          "description": "Whether Google Search grounding was enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "kind", "prompt", "resultText", "modelUsed", "grounded", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Creator profile and settings document isolated per authenticated UID."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProjectDoc" },
+      "description": "User-owned video editing projects and cloud backups."
+    },
+    "/users/{userId}/ai_assets/{assetId}": {
+      "schema": { "$ref": "#/entities/AiStudioAsset" },
+      "description": "User-owned saved AI Studio scripts, titles, captions, and storyboards."
+    }
+  }
+}

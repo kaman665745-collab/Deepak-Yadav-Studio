@@ -1,0 +1,6 @@
+{
+  "name": "Maya Video AI Studio",
+  "description": "Professional Android video editor and AI creative studio powered by Gemini and Media3.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
